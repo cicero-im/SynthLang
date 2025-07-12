@@ -1,11 +1,11 @@
 """Prompt evolution module using genetic algorithms and self-play tournaments."""
-import random
 from typing import Any, Dict, List, Optional
 
 import dspy
 
 from .base import SynthLangModule
 from .types import SynthLangSymbols
+import secrets
 
 class PromptEvolver(SynthLangModule):
     """Evolves prompts using genetic algorithms and self-play tournaments."""
@@ -145,7 +145,7 @@ Example mutations:
         
     def _tournament_select(self, population: List[Dict]) -> Dict:
         """Select best prompt from a tournament."""
-        tournament = random.sample(population, min(self.tournament_size, len(population)))
+        tournament = secrets.SystemRandom().sample(population, min(self.tournament_size, len(population)))
         return max(tournament, key=lambda x: x['fitness']['overall'])
         
     def evolve(self, seed_prompt: str, n_generations: int = 10) -> Dict[str, Any]:
@@ -188,7 +188,7 @@ Example mutations:
                 stats['tournament_winners'] += 1
                 
                 # Try mutation
-                if random.random() < self.mutation_rate:
+                if secrets.SystemRandom().random() < self.mutation_rate:
                     variant = self._generate_variant(parent['prompt'])
                     stats['total_variants'] += 1
                     
